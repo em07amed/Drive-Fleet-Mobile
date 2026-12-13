@@ -15,6 +15,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
+import io.github.em07amed.drivefleet.service.OilChange
 
 /** The latest engine readings, or what is missing. */
 data class ObdReading(
@@ -226,7 +227,7 @@ object ObdLink {
                     Elm327.mode01(io.ask("01A6"), Elm327.ODOMETER)?.let { Elm327.decode(Elm327.ODOMETER, it) }
                         ?.takeIf { it > 0 }?.let { km ->
                             values[Elm327.ODOMETER] = km
-                            io.github.em07amed.drivefleet.service.OilChange.fromObd(ctx, km)
+                            OilChange.fromObd(ctx, km)
                         }
                 }
             }

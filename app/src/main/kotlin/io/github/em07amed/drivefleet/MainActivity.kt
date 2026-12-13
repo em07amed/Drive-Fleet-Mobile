@@ -73,7 +73,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        item { Spacer(Modifier.height(16.dp)) }
     }
 }
 
