@@ -13,6 +13,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import io.github.em07amed.drivefleet.crash.CrashMonitor
 import io.github.em07amed.drivefleet.trips.TripRecorder
 import io.github.em07amed.drivefleet.R
 
@@ -35,12 +36,14 @@ class ObdService : Service() {
         running = true
         ObdLink.start(this, ObdLink.User.PHONE)
         recorder = TripRecorder(this).also { it.start() }
+        CrashMonitor.start(this)
         return START_STICKY
     }
 
     override fun onDestroy() {
         running = false
         recorder?.stop()
+        CrashMonitor.stop()
         recorder = null
         ObdLink.stop(ObdLink.User.PHONE)
         super.onDestroy()

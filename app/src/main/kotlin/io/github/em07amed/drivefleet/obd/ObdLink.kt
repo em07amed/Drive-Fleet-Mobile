@@ -226,7 +226,7 @@ object ObdLink {
                     Elm327.mode01(io.ask("01A6"), Elm327.ODOMETER)?.let { Elm327.decode(Elm327.ODOMETER, it) }
                         ?.takeIf { it > 0 }?.let { km ->
                             values[Elm327.ODOMETER] = km
-                            Prefs.setOdometerKm(ctx, km)
+                            io.github.em07amed.drivefleet.service.OilChange.fromObd(ctx, km)
                         }
                 }
             }

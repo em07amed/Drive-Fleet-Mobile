@@ -47,7 +47,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.em07amed.drivefleet.obd.ObdService
+import io.github.em07amed.drivefleet.ui.CrashCard
 import io.github.em07amed.drivefleet.ui.Dash
+import io.github.em07amed.drivefleet.ui.HealthCard
+import io.github.em07amed.drivefleet.ui.ServiceCard
+import io.github.em07amed.drivefleet.ui.StatusCard
+import io.github.em07amed.drivefleet.ui.TripsCard
 import io.github.em07amed.drivefleet.ui.DriveNav
 import io.github.em07amed.drivefleet.ui.FleetTheme
 import io.github.em07amed.drivefleet.ui.NavTab
@@ -67,6 +72,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }
 
@@ -87,7 +93,8 @@ private fun Home() {
     var cc by remember { mutableStateOf(String.format(java.util.Locale.US, "%.1f", Prefs.displacement(ctx))) }
     var price by remember { mutableStateOf(Prefs.fuelPrice(ctx).takeIf { it > 0 }?.toString().orEmpty()) }
     var on by remember { mutableStateOf(ObdService.running) }
-    LaunchedEffect(Unit) { while (true) { on = ObdService.running; delay(700) } }
+    var tick by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { on = ObdService.running; tick++; delay(1000) } }
     val paired = remember(allowed) {
         if (!allowed) emptyList()
         else runCatching {
@@ -110,6 +117,26 @@ private fun Home() {
                 Text(stringResource(R.string.home_allow))
             }
         }
+        item {
+            Spacer(Modifier.height(4.dp))
+            if (on) OutlinedButton(onClick = { ObdService.stop(ctx); Prefs.setObdEnabled(ctx, false); on = false }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.obd_phone_stop))
+            } else Button(
+                onClick = {
+                    if (device.isNullOrBlank()) {
+                        android.widget.Toast.makeText(ctx, R.string.obd_problem_no_device, android.widget.Toast.LENGTH_LONG).show()
+                    } else {
+                        Prefs.setObdEnabled(ctx, true); ObdService.start(ctx); on = true
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.obd_phone_start)) }
+        }
+        item { StatusCard(tick) }
+        item { HealthCard(tick) }
+        item { TripsCard(tick) }
+        item { ServiceCard(tick) }
+        item { CrashCard() }
         item { Text(stringResource(R.string.home_adapter), color = Dash.Teal, fontWeight = FontWeight.Bold) }
         if (allowed && paired.isEmpty()) item { Text(stringResource(R.string.home_no_paired), color = Dash.Muted) }
         items(paired) { (name, address) ->
@@ -138,21 +165,6 @@ private fun Home() {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
             )
         }
-        item {
-            Spacer(Modifier.height(4.dp))
-            if (on) OutlinedButton(onClick = { ObdService.stop(ctx); Prefs.setObdEnabled(ctx, false); on = false }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.obd_phone_stop))
-            } else Button(
-                onClick = {
-                    if (device.isNullOrBlank()) {
-                        android.widget.Toast.makeText(ctx, R.string.obd_problem_no_device, android.widget.Toast.LENGTH_LONG).show()
-                    } else {
-                        Prefs.setObdEnabled(ctx, true); ObdService.start(ctx); on = true
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.obd_phone_start)) }
-            Spacer(Modifier.height(16.dp))
-        }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }

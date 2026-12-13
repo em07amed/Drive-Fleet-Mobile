@@ -25,9 +25,10 @@ import androidx.compose.ui.unit.sp
 import io.github.em07amed.drivefleet.MainActivity
 import io.github.em07amed.drivefleet.R
 import io.github.em07amed.drivefleet.obd.ObdActivity
+import io.github.em07amed.drivefleet.service.MaintenanceActivity
 import io.github.em07amed.drivefleet.trips.TripsActivity
 
-enum class NavTab { HOME, TRIPS, OBD }
+enum class NavTab { HOME, TRIPS, SERVICE, OBD }
 
 /** The bar at the bottom of the main screens. Each tab is its own activity; switching brings an open one to the front. */
 @Composable
@@ -36,6 +37,7 @@ fun DriveNav(current: NavTab) {
     val tabs = listOf(
         Triple(NavTab.HOME, R.drawable.ic_nav_home, R.string.nav_home) to MainActivity::class.java,
         Triple(NavTab.TRIPS, R.drawable.ic_nav_trips, R.string.nav_trips) to TripsActivity::class.java,
+        Triple(NavTab.SERVICE, R.drawable.ic_nav_tool, R.string.nav_service) to MaintenanceActivity::class.java,
         Triple(NavTab.OBD, R.drawable.ic_nav_gauge, R.string.nav_obd) to ObdActivity::class.java,
     )
     Column(Modifier.fillMaxWidth().background(Dash.NavBar)) {

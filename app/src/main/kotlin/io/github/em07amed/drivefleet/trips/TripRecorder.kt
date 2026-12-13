@@ -10,7 +10,9 @@ import android.location.LocationManager
 import android.os.Looper
 import android.util.Log
 import io.github.em07amed.drivefleet.Prefs
+import io.github.em07amed.drivefleet.crash.CrashMonitor
 import io.github.em07amed.drivefleet.obd.ObdLink
+import io.github.em07amed.drivefleet.service.OilChange
 import kotlin.math.roundToInt
 
 /**
@@ -46,6 +48,7 @@ class TripRecorder(private val ctx: Context) : LocationListener {
         if (!l.hasSpeed()) return
         val now = System.currentTimeMillis()
         val kmh = l.speed * 3.6
+        CrashMonitor.onSpeed(now, kmh, LatLon(l.latitude, l.longitude))
         if (trip == null && kmh > 8) trip = Trip(now)
         val t = trip ?: return
         if (kmh >= 2) {
@@ -65,6 +68,7 @@ class TripRecorder(private val ctx: Context) : LocationListener {
         stillSince = 0L
         fuelAt = 0L
         if (!t.worthSummary) return
+        OilChange.addDriven(ctx, t.meters, t.startedAt)
         val cost = TripStats.cost(t.litres, Prefs.fuelPrice(ctx))
         runCatching {
             TripLog.add(

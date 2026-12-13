@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="false"
@@ -29,6 +30,9 @@
         </activity>
         <activity android:name=".obd.ObdActivity" android:exported="false" android:launchMode="singleTask" />
         <activity android:name=".trips.TripsActivity" android:exported="false" android:launchMode="singleTask" />
+        <activity android:name=".service.MaintenanceActivity" android:exported="false" android:launchMode="singleTask" />
+
+        <receiver android:name=".crash.CrashOkReceiver" android:exported="false" />
 
         <service
             android:name=".obd.ObdService"

@@ -22,7 +22,25 @@ object Prefs {
     fun fuelPrice(ctx: Context): Double = p(ctx).getFloat("fuel_price", 0f).toDouble()
     fun setFuelPrice(ctx: Context, price: Double) = p(ctx).edit().putFloat("fuel_price", price.toFloat()).apply()
 
-    /** The car's own odometer as OBD last read it, km; null when the car never gave it. */
-    fun odometerKm(ctx: Context): Double? = p(ctx).getFloat("odometer_km", -1f).takeIf { it >= 0 }?.toDouble()
-    fun setOdometerKm(ctx: Context, km: Double) = p(ctx).edit().putFloat("odometer_km", km.toFloat()).apply()
+    // Crash detection: off until the driver turns it on and gives a number.
+    fun crashDetect(ctx: Context): Boolean = p(ctx).getBoolean("crash_detect", false)
+    fun setCrashDetect(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("crash_detect", on).apply()
+    fun crashContact(ctx: Context): String? = p(ctx).getString("crash_contact", null)?.trim()
+    fun setCrashContact(ctx: Context, number: String) = p(ctx).edit().putString("crash_contact", number.trim()).apply()
+
+    // Maintenance: the odometer (typed, or read from the car), the last oil change and the interval.
+    fun serviceOdometer(ctx: Context): Double? =
+        p(ctx).getString("service_odometer", null)?.toDoubleOrNull()?.takeIf { it >= 0 }
+    fun setServiceOdometer(ctx: Context, km: Double) = p(ctx).edit().putString("service_odometer", km.toLong().toString()).apply()
+    fun serviceLastOilKm(ctx: Context): Double? =
+        p(ctx).getString("service_last_oil", null)?.toDoubleOrNull()?.takeIf { it >= 0 }
+    fun setServiceLastOilKm(ctx: Context, km: Double) = p(ctx).edit().putString("service_last_oil", km.toLong().toString()).apply()
+    fun serviceOilIntervalKm(ctx: Context): Double =
+        p(ctx).getString("service_oil_interval", null)?.toDoubleOrNull()?.takeIf { it >= 500 } ?: 10000.0
+    /** Where the driver says the next oil change is due, km; null means last change + interval. */
+    fun serviceNextOilKm(ctx: Context): Double? =
+        p(ctx).getString("service_next_oil", null)?.toDoubleOrNull()?.takeIf { it > 0 }
+    fun setServiceNextOilKm(ctx: Context, km: Double?) {
+        p(ctx).edit().apply { if (km == null) remove("service_next_oil") else putString("service_next_oil", km.toLong().toString()) }.apply()
+    }
 }
