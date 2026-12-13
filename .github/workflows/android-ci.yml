@@ -9,7 +9,7 @@ run-name: >-
 
 on:
   push:
-    branches: [main, release, release-check]
+    branches: [main, release, release-check, preview]
   pull_request:
   workflow_dispatch:
 
@@ -81,6 +81,19 @@ jobs:
           gh release create release-check --draft --target "$GITHUB_SHA" --title "Release check" \
             --notes "Unsigned shrunk build for inspection, not for install." \
             app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/mapping/release/usage.txt
+
+      # preview: the debug build (signed with the auto-generated debug key, so no secrets are needed)
+      # published as a pre-release, for trying the app on a phone before there is a signed release.
+      - name: Publish a preview build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/preview'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Drive-Fleet-preview.apk
+          gh release create "preview-${{ github.run_number }}" --prerelease --target "$GITHUB_SHA" \
+            --title "Drive Fleet preview ${{ github.run_number }}" \
+            --notes "Debug-signed build for trying the app. It cannot be updated over a release build; uninstall one before installing the other." \
+            Drive-Fleet-preview.apk
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
