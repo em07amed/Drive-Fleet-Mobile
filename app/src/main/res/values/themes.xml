@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Always dark: the text colours are light. -->
+    <style name="Theme.DriveFleet" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/fleet_primary</item>
+        <item name="colorPrimaryDark">@color/fleet_primary_dark</item>
+        <item name="colorPrimaryVariant">@color/fleet_primary_dark</item>
+        <item name="colorSecondary">@color/fleet_primary</item>
+        <item name="colorOnPrimary">#03200E</item>
+        <item name="colorSurface">@color/fleet_surface</item>
+        <item name="colorOnSurface">@color/fleet_text_primary</item>
+        <item name="android:colorBackground">@color/fleet_background</item>
+        <item name="android:windowBackground">@color/fleet_background</item>
+        <item name="android:textColorPrimary">@color/fleet_text_primary</item>
+        <item name="android:textColorSecondary">@color/fleet_text_secondary</item>
+        <item name="android:statusBarColor">@color/fleet_background</item>
+        <item name="android:navigationBarColor">@color/fleet_background</item>
+        <item name="android:datePickerDialogTheme">@style/Theme.DriveFleet.DatePicker</item>
+    </style>
+
+    <!-- The framework date picker needs a framework dialog theme. -->
+    <style name="Theme.DriveFleet.DatePicker" parent="android:Theme.Material.Dialog">
+        <item name="android:colorAccent">@color/fleet_primary</item>
+        <item name="android:colorPrimary">@color/fleet_primary_dark</item>
+        <item name="android:colorBackground">@color/fleet_surface</item>
+    </style>
+</resources>

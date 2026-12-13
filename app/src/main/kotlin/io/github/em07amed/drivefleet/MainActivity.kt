@@ -1,0 +1,158 @@
+package io.github.em07amed.drivefleet
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothManager
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.em07amed.drivefleet.obd.ObdService
+import io.github.em07amed.drivefleet.ui.Dash
+import io.github.em07amed.drivefleet.ui.DriveNav
+import io.github.em07amed.drivefleet.ui.FleetTheme
+import io.github.em07amed.drivefleet.ui.NavTab
+import kotlinx.coroutines.delay
+
+/** Home: permissions, the adapter, the engine, and the switch that starts reading the car and recording drives. */
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            FleetTheme {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f)) { Home() }
+                        DriveNav(NavTab.HOME)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun neededPermissions(): Array<String> = buildList {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(Manifest.permission.BLUETOOTH_CONNECT)
+    add(Manifest.permission.ACCESS_FINE_LOCATION)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+}.toTypedArray()
+
+@SuppressLint("MissingPermission")
+@Composable
+private fun Home() {
+    val ctx = LocalContext.current
+    fun granted() = neededPermissions().all { ctx.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    var allowed by remember { mutableStateOf(granted()) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { allowed = granted() }
+    var device by remember { mutableStateOf(Prefs.obdDevice(ctx)) }
+    var cc by remember { mutableStateOf(String.format(java.util.Locale.US, "%.1f", Prefs.displacement(ctx))) }
+    var price by remember { mutableStateOf(Prefs.fuelPrice(ctx).takeIf { it > 0 }?.toString().orEmpty()) }
+    var on by remember { mutableStateOf(ObdService.running) }
+    LaunchedEffect(Unit) { while (true) { on = ObdService.running; delay(700) } }
+    val paired = remember(allowed) {
+        if (!allowed) emptyList()
+        else runCatching {
+            ctx.getSystemService(BluetoothManager::class.java)?.adapter?.bondedDevices.orEmpty()
+                .map { (it.name ?: it.address) to it.address }.sortedBy { it.first }
+        }.getOrDefault(emptyList())
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item {
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.app_name), color = Dash.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.home_sub), color = Dash.Muted, fontSize = 14.sp)
+        }
+        if (!allowed) item {
+            Button(onClick = { ask.launch(neededPermissions()) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.home_allow))
+            }
+        }
+        item { Text(stringResource(R.string.home_adapter), color = Dash.Teal, fontWeight = FontWeight.Bold) }
+        if (allowed && paired.isEmpty()) item { Text(stringResource(R.string.home_no_paired), color = Dash.Muted) }
+        items(paired) { (name, address) ->
+            val picked = address == device
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Dash.Tile)
+                    .border(1.dp, if (picked) Dash.Teal else Dash.TileBorder, RoundedCornerShape(14.dp))
+                    .clickable { device = address; Prefs.setObdDevice(ctx, address) }
+                    .padding(14.dp),
+            ) {
+                Text(name, color = if (picked) Dash.Teal else Dash.Text, fontWeight = FontWeight.Bold)
+                Text(address, color = Dash.Muted, fontSize = 12.sp)
+            }
+        }
+        item {
+            OutlinedTextField(
+                value = cc, onValueChange = { cc = it; it.toDoubleOrNull()?.let { v -> Prefs.setDisplacement(ctx, v) } },
+                label = { Text(stringResource(R.string.home_engine)) }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            OutlinedTextField(
+                value = price, onValueChange = { price = it; Prefs.setFuelPrice(ctx, it.toDoubleOrNull() ?: 0.0) },
+                label = { Text(stringResource(R.string.home_price)) }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            Spacer(Modifier.height(4.dp))
+            if (on) OutlinedButton(onClick = { ObdService.stop(ctx); Prefs.setObdEnabled(ctx, false); on = false }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.obd_phone_stop))
+            } else Button(
+                onClick = {
+                    if (device.isNullOrBlank()) {
+                        android.widget.Toast.makeText(ctx, R.string.obd_problem_no_device, android.widget.Toast.LENGTH_LONG).show()
+                    } else {
+                        Prefs.setObdEnabled(ctx, true); ObdService.start(ctx); on = true
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.obd_phone_start)) }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
