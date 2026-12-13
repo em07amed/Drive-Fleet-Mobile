@@ -97,7 +97,7 @@
     <string name="home_sub">Reads your car over an OBD adapter and records every drive.</string>
     <string name="home_allow">Allow Bluetooth, location and notifications</string>
     <string name="home_adapter">OBD adapter (paired in Bluetooth settings)</string>
-    <string name="home_no_paired">No paired devices. Pair the OBD adapter in the phone's Bluetooth settings first.</string>
+    <string name="home_no_paired">No paired devices. Pair the OBD adapter in the phone\'s Bluetooth settings first.</string>
     <string name="home_engine">Engine size (litres)</string>
     <string name="home_price">Fuel price per litre</string>
 </resources>
