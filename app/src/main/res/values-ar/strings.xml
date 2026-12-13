@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="car_date_license">تجديد رخصة العربية</string>
+    <string name="car_date_line_past">%1$s: متأخر %2$d يوم</string>
+    <string name="car_date_line_soon">%1$s: بعد %2$d يوم</string>
+    <string name="car_date_line_today">%1$s: النهارده</string>
     <string name="card_km">كم</string>
     <string name="card_oil_over">متأخر %1$d كم</string>
     <string name="chart_avg_score">متوسط التقييم</string>
@@ -47,7 +51,26 @@
     <string name="health_seen">شوفتها</string>
     <string name="health_seen_at">آخر قراية %1$s</string>
     <string name="health_title">فحص العربية</string>
+    <string name="licence_label">رخصة تسيير</string>
+    <string name="license_cam_denied">محتاج الكاميرا عشان أصوّر الرخصة.</string>
+    <string name="license_cam_hint">خلّي وش الرخصة جوه الإطار</string>
+    <string name="license_cc">سعة الموتور (سي سي)</string>
+    <string name="license_chassis">رقم الشاسيه</string>
+    <string name="license_check_title">راجع قبل الحفظ</string>
+    <string name="license_color">اللون</string>
+    <string name="license_engine">رقم الموتور</string>
+    <string name="license_expires">انتهاء الرخصة (سنة-شهر-يوم)</string>
+    <string name="license_inspection">سنة الفحص الفني</string>
+    <string name="license_limit">خلصت محاولات المسح النهارده. جرّب بكره.</string>
+    <string name="license_make">الماركة</string>
+    <string name="license_model">الموديل</string>
+    <string name="license_network">مقدرتش أوصل لـ Gemini. اتأكد من النت وجرّب تاني.</string>
+    <string name="license_not_found">مقدرتش أقرا رخصة في الصورة دي. صوّرها تاني كلها، مفرودة وفي نور كويس.</string>
+    <string name="license_plate">رقم اللوحة</string>
+    <string name="license_reading">بقرا الرخصة…</string>
     <string name="license_save">احفظ</string>
+    <string name="license_saved">اتحفظت. تذكير تجديد الرخصة وسعة الموتور اتظبطوا.</string>
+    <string name="license_year">السنة</string>
     <string name="nav_home">الرئيسية</string>
     <string name="nav_obd">OBD</string>
     <string name="nav_service">الصيانة</string>
@@ -93,6 +116,8 @@
     <string name="obd_problem_no_device">OBD: اختار الجهاز من الإعدادات</string>
     <string name="obd_problem_no_ecu">OBD: العربية مش بترد</string>
     <string name="obd_problem_permission">OBD: اسمح بالبلوتوث من الإعدادات</string>
+    <string name="scan_prompt_sub">بياناتها تتملي لوحدها: اللوحة والموديل وميعاد التجديد</string>
+    <string name="scan_prompt_title">صوّر رخصة عربيتك</string>
     <string name="score_excellent">سواقة ممتازة</string>
     <string name="score_fair">محتاجة تتحسن</string>
     <string name="score_good">سواقة كويسة</string>

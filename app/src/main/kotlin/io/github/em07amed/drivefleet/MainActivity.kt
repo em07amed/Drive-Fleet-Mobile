@@ -50,6 +50,7 @@ import io.github.em07amed.drivefleet.obd.ObdService
 import io.github.em07amed.drivefleet.ui.CrashCard
 import io.github.em07amed.drivefleet.ui.Dash
 import io.github.em07amed.drivefleet.ui.HealthCard
+import io.github.em07amed.drivefleet.ui.LicenceSection
 import io.github.em07amed.drivefleet.ui.ServiceCard
 import io.github.em07amed.drivefleet.ui.StatusCard
 import io.github.em07amed.drivefleet.ui.TripsCard
@@ -132,6 +133,7 @@ private fun Home() {
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.obd_phone_start)) }
         }
+        item { LicenceSection(tick) }
         item { StatusCard(tick) }
         item { HealthCard(tick) }
         item { TripsCard(tick) }

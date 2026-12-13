@@ -22,6 +22,11 @@ android {
         val build = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt()
         versionCode = 1 + build
         versionName = "build-$build"
+        // The licence-scan service (a small server that holds the model key); empty url = scanning is off.
+        val scan = rootProject.file("scan.properties").takeIf { it.exists() }?.readLines().orEmpty()
+            .mapNotNull { line -> line.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0].trim() to it[1].trim() } }.toMap()
+        buildConfigField("String", "SCAN_URL", "\"${scan["url"].orEmpty()}\"")
+        buildConfigField("String", "SCAN_TOKEN", "\"${scan["token"].orEmpty()}\"")
         buildConfigField("String", "FRIENDLY_VERSION", "\"${rootProject.file("VERSION").readText().trim()}\"")
     }
 
@@ -70,6 +75,10 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.9.0")
+    // Licence scan camera with a card-sized frame.
+    implementation("androidx.camera:camera-camera2:1.3.4")
+    implementation("androidx.camera:camera-lifecycle:1.3.4")
+    implementation("androidx.camera:camera-view:1.3.4")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")

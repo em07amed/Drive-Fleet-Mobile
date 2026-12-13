@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Only for the licence scan, asked when it is opened. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:allowBackup="false"
@@ -31,6 +35,8 @@
         <activity android:name=".obd.ObdActivity" android:exported="false" android:launchMode="singleTask" />
         <activity android:name=".trips.TripsActivity" android:exported="false" android:launchMode="singleTask" />
         <activity android:name=".service.MaintenanceActivity" android:exported="false" android:launchMode="singleTask" />
+
+        <activity android:name=".licence.LicenseCameraActivity" android:exported="false" android:screenOrientation="portrait" />
 
         <receiver android:name=".crash.CrashOkReceiver" android:exported="false" />
 

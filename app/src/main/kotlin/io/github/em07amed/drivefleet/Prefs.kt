@@ -43,4 +43,40 @@ object Prefs {
     fun setServiceNextOilKm(ctx: Context, km: Double?) {
         p(ctx).edit().apply { if (km == null) remove("service_next_oil") else putString("service_next_oil", km.toLong().toString()) }.apply()
     }
+
+    // The car, as its licence says.
+    fun license(ctx: Context): io.github.em07amed.drivefleet.licence.LicenseInfo? {
+        val raw = p(ctx).getString("car_license", null) ?: return null
+        return runCatching {
+            val o = org.json.JSONObject(raw)
+            fun s(k: String) = o.optString(k, "")
+            fun n(k: String) = if (o.has(k) && !o.isNull(k)) o.optInt(k) else null
+            io.github.em07amed.drivefleet.licence.LicenseInfo(
+                plate = s("plate"), make = s("make"), model = s("model"), year = n("year"), body = s("body"),
+                color = s("color"), cc = n("cc"), cylinders = n("cylinders"), fuel = s("fuel"),
+                engineNo = s("engine_no"), chassisNo = s("chassis_no"), trafficUnit = s("traffic_unit"),
+                issued = io.github.em07amed.drivefleet.licence.LicenseInfo.date(s("issued")),
+                expires = io.github.em07amed.drivefleet.licence.LicenseInfo.date(s("expires")),
+                inspectionYear = n("inspection_year"),
+            )
+        }.getOrNull()
+    }
+
+    fun setLicense(ctx: Context, l: io.github.em07amed.drivefleet.licence.LicenseInfo) {
+        val o = org.json.JSONObject()
+            .put("plate", l.plate).put("make", l.make).put("model", l.model).put("year", l.year ?: org.json.JSONObject.NULL)
+            .put("body", l.body).put("color", l.color).put("cc", l.cc ?: org.json.JSONObject.NULL)
+            .put("cylinders", l.cylinders ?: org.json.JSONObject.NULL).put("fuel", l.fuel)
+            .put("engine_no", l.engineNo).put("chassis_no", l.chassisNo).put("traffic_unit", l.trafficUnit)
+            .put("issued", l.issued?.toString() ?: "").put("expires", l.expires?.toString() ?: "")
+            .put("inspection_year", l.inspectionYear ?: org.json.JSONObject.NULL)
+        p(ctx).edit().putString("car_license", o.toString()).apply()
+    }
+
+    fun carDate(ctx: Context, d: io.github.em07amed.drivefleet.licence.CarDate): java.time.LocalDate? =
+        io.github.em07amed.drivefleet.licence.CarDate.parse(p(ctx).getString(d.key, null))
+
+    fun setCarDate(ctx: Context, d: io.github.em07amed.drivefleet.licence.CarDate, date: java.time.LocalDate?) {
+        p(ctx).edit().apply { if (date == null) remove(d.key) else putString(d.key, date.toString()) }.apply()
+    }
 }

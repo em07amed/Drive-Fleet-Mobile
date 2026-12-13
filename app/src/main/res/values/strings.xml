@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="car_date_license">Car registration renewal</string>
+    <string name="car_date_line_past">%1$s: %2$d days late</string>
+    <string name="car_date_line_soon">%1$s: in %2$d days</string>
+    <string name="car_date_line_today">%1$s: today</string>
     <string name="card_km">km</string>
     <string name="card_oil_over">%1$d km over</string>
     <string name="chart_avg_score">Average score</string>
@@ -47,7 +51,26 @@
     <string name="health_seen">Seen</string>
     <string name="health_seen_at">Last read %1$s</string>
     <string name="health_title">Car check</string>
+    <string name="licence_label">Vehicle licence</string>
+    <string name="license_cam_denied">The camera is needed to scan the licence.</string>
+    <string name="license_cam_hint">Fit the front of the licence inside the frame</string>
+    <string name="license_cc">Engine (cc)</string>
+    <string name="license_chassis">Chassis number</string>
+    <string name="license_check_title">Check before saving</string>
+    <string name="license_color">Colour</string>
+    <string name="license_engine">Engine number</string>
+    <string name="license_expires">Licence expires (YYYY-MM-DD)</string>
+    <string name="license_inspection">Technical inspection year</string>
+    <string name="license_limit">You\'ve reached today\'s scans. Try again tomorrow.</string>
+    <string name="license_make">Make</string>
+    <string name="license_model">Model</string>
+    <string name="license_network">Couldn\'t reach Gemini. Check the internet and try again.</string>
+    <string name="license_not_found">Couldn\'t read a licence in that photo. Try again with the whole card, flat and in good light.</string>
+    <string name="license_plate">Plate</string>
+    <string name="license_reading">Reading the licence…</string>
     <string name="license_save">Save</string>
+    <string name="license_saved">Saved. The licence renewal reminder and the engine size are set.</string>
+    <string name="license_year">Year</string>
     <string name="nav_home">Home</string>
     <string name="nav_obd">OBD</string>
     <string name="nav_service">Service</string>
@@ -93,6 +116,8 @@
     <string name="obd_problem_no_device">OBD: pick the adapter in settings</string>
     <string name="obd_problem_no_ecu">OBD: the car isn\'t answering</string>
     <string name="obd_problem_permission">OBD: allow Bluetooth in settings</string>
+    <string name="scan_prompt_sub">Its details fill in by themselves: plate, model and renewal date</string>
+    <string name="scan_prompt_title">Scan your car licence</string>
     <string name="score_excellent">Excellent driving</string>
     <string name="score_fair">Could be better</string>
     <string name="score_good">Good driving</string>
