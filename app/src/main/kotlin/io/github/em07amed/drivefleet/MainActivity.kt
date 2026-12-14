@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -135,103 +137,141 @@ private fun Home() {
         }.getOrDefault(emptyList())
     }
 
+    var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = settings) { settings = false }
+
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        // Header: the name on one side, the settings tab on the other.
         item {
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.app_name), color = Dash.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-            Text(stringResource(R.string.home_sub), color = Dash.Muted, fontSize = 14.sp)
-            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((code, label) in listOf("ar" to "العربية", "en" to "English")) {
-                    val selected = Lang.get(ctx) == code
-                    androidx.compose.material3.OutlinedButton(
-                        onClick = { if (!selected) { Lang.set(ctx, code); (ctx as? android.app.Activity)?.recreate() } },
-                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (selected) Dash.Teal else androidx.compose.ui.graphics.Color.Transparent,
-                            contentColor = if (selected) androidx.compose.ui.graphics.Color(0xFF03200E) else Dash.Teal,
-                        ),
-                    ) { Text(label) }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                if (settings) {
+                    OutlinedButton(onClick = { settings = false }) { Text("‹ " + stringResource(R.string.set_back)) }
+                    Spacer(Modifier.weight(1f))
+                    Text(stringResource(R.string.set_title), color = Dash.Text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                } else {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.app_name), color = Dash.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.home_sub), color = Dash.Muted, fontSize = 12.sp, maxLines = 2)
+                    }
+                    OutlinedButton(onClick = { settings = true }) { Text("⚙  " + stringResource(R.string.set_title)) }
                 }
             }
         }
-        if (!allowed) item {
-            Button(onClick = { ask.launch(neededPermissions()) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_allow))
+        if (!settings) {
+            if (!allowed) item {
+                Button(onClick = { ask.launch(neededPermissions()) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.home_allow))
+                }
             }
-        }
-        item {
-            Spacer(Modifier.height(4.dp))
-            if (on) OutlinedButton(onClick = { ObdService.stop(ctx); Prefs.setObdEnabled(ctx, false); on = false }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.obd_phone_stop))
-            } else Button(
-                onClick = {
-                    if (device.isNullOrBlank()) {
-                        android.widget.Toast.makeText(ctx, R.string.obd_problem_no_device, android.widget.Toast.LENGTH_LONG).show()
-                    } else {
-                        Prefs.setObdEnabled(ctx, true); ObdService.start(ctx); on = true
+            item {
+                if (on) OutlinedButton(onClick = { ObdService.stop(ctx); Prefs.setObdEnabled(ctx, false); on = false }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.obd_phone_stop))
+                } else Button(
+                    onClick = {
+                        if (device.isNullOrBlank()) {
+                            android.widget.Toast.makeText(ctx, R.string.obd_problem_no_device, android.widget.Toast.LENGTH_LONG).show()
+                        } else {
+                            Prefs.setObdEnabled(ctx, true); ObdService.start(ctx); on = true
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.obd_phone_start)) }
+            }
+            item { StatusCard(tick) }
+            item { LicenceSection(tick) }
+            item { HealthCard(tick) }
+            // Drives and the oil change, side by side.
+            item {
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TripsCard(tick, Modifier.weight(1f).fillMaxHeight())
+                    ServiceCard(tick, Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        } else {
+            // Language
+            item {
+                Text(stringResource(R.string.set_language), color = Dash.Teal, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for ((code, label) in listOf("ar" to "العربية", "en" to "English")) {
+                        val selected = Lang.get(ctx) == code
+                        OutlinedButton(
+                            onClick = { if (!selected) { Lang.set(ctx, code); (ctx as? android.app.Activity)?.recreate() } },
+                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (selected) Dash.Teal else androidx.compose.ui.graphics.Color.Transparent,
+                                contentColor = if (selected) androidx.compose.ui.graphics.Color(0xFF03200E) else Dash.Teal,
+                            ),
+                        ) { Text(label) }
                     }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.obd_phone_start)) }
-        }
-        item { LicenceSection(tick) }
-        item { StatusCard(tick) }
-        item { HealthCard(tick) }
-        item { TripsCard(tick) }
-        item { ServiceCard(tick) }
-        item { CrashCard() }
-        item { UpdateCard() }
-        item { Text(stringResource(R.string.home_adapter), color = Dash.Teal, fontWeight = FontWeight.Bold) }
-        if (allowed && paired.isEmpty()) item { Text(stringResource(R.string.home_no_paired), color = Dash.Muted) }
-        items(paired) { (name, address) ->
-            val picked = address == device
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Dash.Tile)
-                    .border(1.dp, if (picked) Dash.Teal else Dash.TileBorder, RoundedCornerShape(14.dp))
-                    .clickable { device = address; Prefs.setObdDevice(ctx, address) }
-                    .padding(14.dp),
-            ) {
-                Text(name, color = if (picked) Dash.Teal else Dash.Text, fontWeight = FontWeight.Bold)
-                Text(address, color = Dash.Muted, fontSize = 12.sp)
+                }
             }
-        }
-        item {
-            if (licenceLitres != null) {
-                Text(stringResource(R.string.home_engine_licence, String.format(java.util.Locale.US, "%.3f", licenceLitres)), color = Dash.Text, fontSize = 14.sp)
-            } else {
+            // Bluetooth: permission, then a drop-down of the paired adapters
+            item {
+                Text(stringResource(R.string.set_bluetooth), color = Dash.Teal, fontWeight = FontWeight.Bold)
+                if (!allowed) {
+                    Button(onClick = { ask.launch(neededPermissions()) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_allow)) }
+                } else {
+                    var open by remember { mutableStateOf(false) }
+                    val pickedName = paired.firstOrNull { it.second == device }?.first
+                    Box {
+                        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text((pickedName ?: stringResource(R.string.set_pick_device)) + "  ▾", maxLines = 1)
+                        }
+                        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                            if (paired.isEmpty()) androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(stringResource(R.string.home_no_paired)) }, onClick = { open = false },
+                            )
+                            for ((name, address) in paired) androidx.compose.material3.DropdownMenuItem(
+                                text = { Text("$name  ($address)") },
+                                onClick = { device = address; Prefs.setObdDevice(ctx, address); open = false },
+                            )
+                        }
+                    }
+                }
+            }
+            // Crash detection
+            item { CrashCard() }
+            // Fuel: petrol or diesel (from the licence), the price, the engine size
+            item {
+                if (licenceLitres != null) {
+                    Text(stringResource(R.string.home_engine_licence, String.format(java.util.Locale.US, "%.3f", licenceLitres)), color = Dash.Text, fontSize = 14.sp)
+                } else {
+                    OutlinedTextField(
+                        value = cc, onValueChange = { cc = it; it.toDoubleOrNull()?.let { v -> Prefs.setDisplacement(ctx, v) } },
+                        label = { Text(stringResource(R.string.home_engine)) }, supportingText = { Text(stringResource(R.string.home_engine_hint)) },
+                        singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            item {
+                Text(stringResource(R.string.home_fuel_title) + (if (fuelKind != null) " " + stringResource(R.string.home_fuel_from_licence) else ""), color = Dash.Teal, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (g in FuelPrices.gradesFor(fuelKind)) {
+                        val selected = grade == g
+                        OutlinedButton(
+                            onClick = {
+                                grade = g; Prefs.setFuelGrade(ctx, g); Prefs.setFuelManual(ctx, false); FuelPrices.apply(ctx)
+                                price = Prefs.fuelPrice(ctx).let { String.format(java.util.Locale.US, "%.2f", it) }
+                            },
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (selected) Dash.Teal else androidx.compose.ui.graphics.Color.Transparent,
+                                contentColor = if (selected) androidx.compose.ui.graphics.Color(0xFF03200E) else Dash.Teal,
+                            ),
+                        ) { Text(if (g == "diesel") stringResource(R.string.fuel_diesel) else g) }
+                    }
+                }
                 OutlinedTextField(
-                    value = cc, onValueChange = { cc = it; it.toDoubleOrNull()?.let { v -> Prefs.setDisplacement(ctx, v) } },
-                    label = { Text(stringResource(R.string.home_engine)) }, supportingText = { Text(stringResource(R.string.home_engine_hint)) },
+                    value = price, onValueChange = { price = it; Prefs.setFuelManual(ctx, true); Prefs.setFuelPrice(ctx, it.toDoubleOrNull() ?: 0.0) },
+                    label = { Text(stringResource(R.string.home_price)) },
+                    supportingText = { Text(stringResource(if (Prefs.fuelManual(ctx)) R.string.home_price_manual else R.string.home_price_auto)) },
                     singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
                 )
             }
-        }
-        item {
-            Text(stringResource(R.string.home_fuel_title) + (if (fuelKind != null) " " + stringResource(R.string.home_fuel_from_licence) else ""), color = Dash.Teal, fontWeight = FontWeight.Bold)
-            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (g in FuelPrices.gradesFor(fuelKind)) {
-                    val selected = grade == g
-                    androidx.compose.material3.OutlinedButton(
-                        onClick = {
-                            grade = g; Prefs.setFuelGrade(ctx, g); Prefs.setFuelManual(ctx, false); FuelPrices.apply(ctx)
-                            price = Prefs.fuelPrice(ctx).let { String.format(java.util.Locale.US, "%.2f", it) }
-                        },
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (selected) Dash.Teal else androidx.compose.ui.graphics.Color.Transparent,
-                            contentColor = if (selected) androidx.compose.ui.graphics.Color(0xFF03200E) else Dash.Teal,
-                        ),
-                    ) { Text(if (g == "diesel") stringResource(R.string.fuel_diesel) else g) }
-                }
-            }
-            OutlinedTextField(
-                value = price, onValueChange = { price = it; Prefs.setFuelManual(ctx, true); Prefs.setFuelPrice(ctx, it.toDoubleOrNull() ?: 0.0) },
-                label = { Text(stringResource(R.string.home_price)) },
-                supportingText = { Text(stringResource(if (Prefs.fuelManual(ctx)) R.string.home_price_manual else R.string.home_price_auto)) },
-                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
-            )
+            item { UpdateCard() }
         }
         item { Spacer(Modifier.height(16.dp)) }
     }

@@ -172,7 +172,7 @@ fun HealthCard(tick: Int) {
 
 /** Today's drives and the last one; tap for the whole history. */
 @Composable
-fun TripsCard(tick: Int) {
+fun TripsCard(tick: Int, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val trips = remember(tick) { TripLog.load(ctx) }
     val startOfDay = remember(tick) {
@@ -181,14 +181,14 @@ fun TripsCard(tick: Int) {
     val today = trips.filter { it.start >= startOfDay }
     val last = trips.lastOrNull()
     Column(
-        Modifier.card().clickable { ctx.startActivity(Intent(ctx, TripsActivity::class.java)) }.padding(14.dp),
+        modifier.card().clickable { ctx.startActivity(Intent(ctx, TripsActivity::class.java)) }.padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(stringResource(R.string.home_trips_title), color = Dash.Teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Text(
             if (today.isEmpty()) stringResource(R.string.home_today_none)
             else stringResource(R.string.home_today, one(today.sumOf { it.meters } / 1000), today.size),
-            color = Dash.Text, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+            color = Dash.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp,
         )
         if (last != null) Text(
             stringResource(R.string.home_last, one(last.meters / 1000), ((last.end - last.start) / 60_000).toString()),
@@ -199,12 +199,12 @@ fun TripsCard(tick: Int) {
 
 /** Kilometres to the next oil change; tap for the whole maintenance log. */
 @Composable
-fun ServiceCard(tick: Int) {
+fun ServiceCard(tick: Int, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val left = remember(tick) { OilChange.remaining(ctx) }
     val over = left != null && left < 0
     Column(
-        Modifier.card(if (over) Dash.Amber else Dash.TileBorder).clickable { ctx.startActivity(Intent(ctx, MaintenanceActivity::class.java)) }
+        modifier.card(if (over) Dash.Amber else Dash.TileBorder).clickable { ctx.startActivity(Intent(ctx, MaintenanceActivity::class.java)) }
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -215,7 +215,7 @@ fun ServiceCard(tick: Int) {
                 over -> stringResource(R.string.home_oil_over, String.format(Locale.US, "%,d", (-left).roundToInt()))
                 else -> stringResource(R.string.home_oil_left, String.format(Locale.US, "%,d", left.roundToInt()))
             },
-            color = Dash.Text, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+            color = Dash.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp,
         )
     }
 }

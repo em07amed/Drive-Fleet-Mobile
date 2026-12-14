@@ -238,4 +238,9 @@
     <string name="home_price_manual">سعرك إنت. دوس على نوع البنزين ترجع لسعر المحطة.</string>
     <string name="home_fuel_from_licence">(من الرخصة)</string>
     <string name="scan_prompt_sub">اختياري. بياناتها تتملي لوحدها: اللوحة والموديل ونوع الوقود وميعاد التجديد</string>
+    <string name="set_title">الإعدادات</string>
+    <string name="set_back">رجوع</string>
+    <string name="set_language">اللغة</string>
+    <string name="set_bluetooth">البلوتوث</string>
+    <string name="set_pick_device">اختار الجهاز</string>
 </resources>

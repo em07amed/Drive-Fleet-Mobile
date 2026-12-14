@@ -239,4 +239,9 @@
     <string name="home_price_manual">Your own price. Tap a fuel to go back to the pump price.</string>
     <string name="home_fuel_from_licence">(from the licence)</string>
     <string name="scan_prompt_sub">Optional. Its details fill in by themselves: plate, model, fuel and renewal date</string>
+    <string name="set_title">Settings</string>
+    <string name="set_back">Back</string>
+    <string name="set_language">Language</string>
+    <string name="set_bluetooth">Bluetooth</string>
+    <string name="set_pick_device">Choose the device</string>
 </resources>
