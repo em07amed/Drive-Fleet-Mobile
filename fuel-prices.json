@@ -1,0 +1,8 @@
+{
+  "updated": "2026-12-10",
+  "note": "Egypt official pump prices, EGP per litre (pricing committee decision of 9 Dec 2026). The app reads this file; edit it when prices change.",
+  "80": 22.75,
+  "92": 24.50,
+  "95": 26.50,
+  "diesel": 22.50
+}

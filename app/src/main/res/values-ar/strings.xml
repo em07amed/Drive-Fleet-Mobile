@@ -231,4 +231,10 @@
     <string name="home_update_checking">بيشوف…</string>
     <string name="update_required_title">لازم تحدّث</string>
     <string name="update_required_text">نزلت نسخة جديدة (%1$s). نزّلها وثبّتها عشان تكمّل في التطبيق.</string>
+    <string name="home_engine_licence">حجم المحرك من الرخصة: %1$s لتر</string>
+    <string name="home_engine_hint">امسح الرخصة وهيتملّى لوحده</string>
+    <string name="home_fuel_title">البنزين</string>
+    <string name="fuel_diesel">سولار</string>
+    <string name="home_price_auto">بيتحدّث لوحده من آخر سعر في المحطات. اكتب سعر لو عايز سعرك.</string>
+    <string name="home_price_manual">سعرك إنت. دوس على نوع البنزين ترجع لسعر المحطة.</string>
 </resources>

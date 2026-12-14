@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import io.github.em07amed.drivefleet.obd.ObdService
 import io.github.em07amed.drivefleet.ui.CrashCard
 import io.github.em07amed.drivefleet.ui.UpdateCard
+import io.github.em07amed.drivefleet.fuel.FuelPrices
 import io.github.em07amed.drivefleet.ui.UpdateGate
 import io.github.em07amed.drivefleet.ui.Dash
 import io.github.em07amed.drivefleet.ui.HealthCard
@@ -96,7 +97,23 @@ private fun Home() {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { allowed = granted() }
     var device by remember { mutableStateOf(Prefs.obdDevice(ctx)) }
     var cc by remember { mutableStateOf(String.format(java.util.Locale.US, "%.1f", Prefs.displacement(ctx))) }
-    var price by remember { mutableStateOf(Prefs.fuelPrice(ctx).takeIf { it > 0 }?.toString().orEmpty()) }
+    var grade by remember { mutableStateOf(Prefs.fuelGrade(ctx)) }
+    var price by remember { mutableStateOf("") }
+    val licenceLitres = Prefs.license(ctx)?.litres()
+    LaunchedEffect(licenceLitres) { licenceLitres?.let { Prefs.setDisplacement(ctx, it) } }
+    // Engine size comes from the licence when it was scanned; the price from the price file for the chosen fuel.
+    LaunchedEffect(Unit) {
+        FuelPrices.apply(ctx)
+        price = Prefs.fuelPrice(ctx).takeIf { it > 0 }?.let { String.format(java.util.Locale.US, "%.2f", it) }.orEmpty()
+        Thread {
+            if (FuelPrices.refresh(ctx)) {
+                FuelPrices.apply(ctx)
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    price = Prefs.fuelPrice(ctx).takeIf { it > 0 }?.let { String.format(java.util.Locale.US, "%.2f", it) }.orEmpty()
+                }
+            }
+        }.start()
+    }
     var on by remember { mutableStateOf(ObdService.running) }
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { on = ObdService.running; tick++; delay(1000) } }
@@ -171,17 +188,39 @@ private fun Home() {
             }
         }
         item {
-            OutlinedTextField(
-                value = cc, onValueChange = { cc = it; it.toDoubleOrNull()?.let { v -> Prefs.setDisplacement(ctx, v) } },
-                label = { Text(stringResource(R.string.home_engine)) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
-            )
+            if (licenceLitres != null) {
+                Text(stringResource(R.string.home_engine_licence, String.format(java.util.Locale.US, "%.3f", licenceLitres)), color = Dash.Text, fontSize = 14.sp)
+            } else {
+                OutlinedTextField(
+                    value = cc, onValueChange = { cc = it; it.toDoubleOrNull()?.let { v -> Prefs.setDisplacement(ctx, v) } },
+                    label = { Text(stringResource(R.string.home_engine)) }, supportingText = { Text(stringResource(R.string.home_engine_hint)) },
+                    singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
         item {
+            Text(stringResource(R.string.home_fuel_title), color = Dash.Teal, fontWeight = FontWeight.Bold)
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (g in FuelPrices.GRADES) {
+                    val selected = grade == g
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = {
+                            grade = g; Prefs.setFuelGrade(ctx, g); Prefs.setFuelManual(ctx, false); FuelPrices.apply(ctx)
+                            price = Prefs.fuelPrice(ctx).let { String.format(java.util.Locale.US, "%.2f", it) }
+                        },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (selected) Dash.Teal else androidx.compose.ui.graphics.Color.Transparent,
+                            contentColor = if (selected) androidx.compose.ui.graphics.Color(0xFF03200E) else Dash.Teal,
+                        ),
+                    ) { Text(if (g == "diesel") stringResource(R.string.fuel_diesel) else g) }
+                }
+            }
             OutlinedTextField(
-                value = price, onValueChange = { price = it; Prefs.setFuelPrice(ctx, it.toDoubleOrNull() ?: 0.0) },
-                label = { Text(stringResource(R.string.home_price)) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
+                value = price, onValueChange = { price = it; Prefs.setFuelManual(ctx, true); Prefs.setFuelPrice(ctx, it.toDoubleOrNull() ?: 0.0) },
+                label = { Text(stringResource(R.string.home_price)) },
+                supportingText = { Text(stringResource(if (Prefs.fuelManual(ctx)) R.string.home_price_manual else R.string.home_price_auto)) },
+                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
             )
         }
         item { Spacer(Modifier.height(16.dp)) }

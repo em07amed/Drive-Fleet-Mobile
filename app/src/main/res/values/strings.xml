@@ -232,4 +232,10 @@
     <string name="home_update_checking">Checking…</string>
     <string name="update_required_title">Update required</string>
     <string name="update_required_text">A new version (%1$s) is out. Download and install it to keep using the app.</string>
+    <string name="home_engine_licence">Engine size from the licence: %1$s L</string>
+    <string name="home_engine_hint">Scan the licence and it fills in by itself</string>
+    <string name="home_fuel_title">Fuel</string>
+    <string name="fuel_diesel">Diesel</string>
+    <string name="home_price_auto">Updated automatically from the latest pump price. Type a price to use your own.</string>
+    <string name="home_price_manual">Your own price. Tap a fuel to go back to the pump price.</string>
 </resources>

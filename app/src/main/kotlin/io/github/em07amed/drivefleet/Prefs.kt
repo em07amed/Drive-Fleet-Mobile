@@ -22,6 +22,16 @@ object Prefs {
     fun fuelPrice(ctx: Context): Double = p(ctx).getFloat("fuel_price", 0f).toDouble()
     fun setFuelPrice(ctx: Context, price: Double) = p(ctx).edit().putFloat("fuel_price", price.toFloat()).apply()
 
+    // Fuel grade (80 / 92 / 95 / diesel) and the prices read from the price file.
+    fun fuelGrade(ctx: Context): String = p(ctx).getString("fuel_grade", null) ?: "92"
+    fun setFuelGrade(ctx: Context, grade: String) = p(ctx).edit().putString("fuel_grade", grade).apply()
+    /** True once the driver typed their own price; picking a grade turns it off again. */
+    fun fuelManual(ctx: Context): Boolean = p(ctx).getBoolean("fuel_manual", false)
+    fun setFuelManual(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("fuel_manual", on).apply()
+    fun fuelPricesJson(ctx: Context): String? = p(ctx).getString("fuel_prices", null)
+    fun fuelPricesAt(ctx: Context): Long = p(ctx).getLong("fuel_prices_at", 0L)
+    fun setFuelPrices(ctx: Context, json: String) = p(ctx).edit().putString("fuel_prices", json).putLong("fuel_prices_at", System.currentTimeMillis()).apply()
+
     // Crash detection: off until the driver turns it on and gives a number.
     fun crashDetect(ctx: Context): Boolean = p(ctx).getBoolean("crash_detect", false)
     fun setCrashDetect(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("crash_detect", on).apply()
