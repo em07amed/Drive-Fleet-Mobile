@@ -21,6 +21,8 @@ import io.github.em07amed.drivefleet.R
  * Keeps [ObdLink] connected and records drives while the driver wants it, with a notification to stop it.
  */
 class ObdService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(io.github.em07amed.drivefleet.Lang.wrap(newBase))
+
     private var recorder: TripRecorder? = null
 
     override fun onBind(intent: Intent?): IBinder? = null

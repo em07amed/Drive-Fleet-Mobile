@@ -68,6 +68,8 @@ import java.io.FileOutputStream
  * small margin) and written to cache/scan/licence.jpg; the result is RESULT_OK when it is there.
  */
 class LicenseCameraActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(io.github.em07amed.drivefleet.Lang.wrap(newBase))
+
     private var capture: ImageCapture? = null
     private var camera: Camera? = null
     private var previewView: PreviewView? = null

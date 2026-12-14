@@ -63,6 +63,8 @@ import kotlinx.coroutines.delay
 
 /** Home: permissions, the adapter, the engine, and the switch that starts reading the car and recording drives. */
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(io.github.em07amed.drivefleet.Lang.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -114,6 +116,18 @@ private fun Home() {
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.app_name), color = Dash.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
             Text(stringResource(R.string.home_sub), color = Dash.Muted, fontSize = 14.sp)
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((code, label) in listOf("ar" to "العربية", "en" to "English")) {
+                    val selected = Lang.get(ctx) == code
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = { if (!selected) { Lang.set(ctx, code); (ctx as? android.app.Activity)?.recreate() } },
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (selected) Dash.Teal else androidx.compose.ui.graphics.Color.Transparent,
+                            contentColor = if (selected) androidx.compose.ui.graphics.Color(0xFF03200E) else Dash.Teal,
+                        ),
+                    ) { Text(label) }
+                }
+            }
         }
         if (!allowed) item {
             Button(onClick = { ask.launch(neededPermissions()) }, modifier = Modifier.fillMaxWidth()) {

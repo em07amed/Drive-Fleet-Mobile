@@ -61,6 +61,8 @@ import kotlin.math.roundToInt
  * done work with what it cost. A done oil change moves the oil reminder on by itself.
  */
 class MaintenanceActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(io.github.em07amed.drivefleet.Lang.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
