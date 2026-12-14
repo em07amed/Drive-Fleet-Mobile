@@ -49,11 +49,11 @@ object CrashMonitor {
 
     /** "I'm OK": from the phone notification or the app. */
     fun cancel() {
+        // Also covers the "no answer" stage, when the countdown is over but the alarm is still ringing.
+        app?.let { CrashAlert.clear(it) }
         handler?.post {
-            if (deadline == 0L) return@post
             deadline = 0L
             test = false
-            app?.let { CrashAlert.clear(it) }
         }
     }
 

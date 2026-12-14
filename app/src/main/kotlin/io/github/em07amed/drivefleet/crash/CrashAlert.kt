@@ -114,15 +114,18 @@ object CrashAlert {
         }
     }
 
+    /** The "I'm OK" button: sent straight to [CrashOkReceiver] (the manifest receiver has no intent filter, so an implicit action never reached it). */
+    private fun okIntent(ctx: Context): PendingIntent = PendingIntent.getBroadcast(
+        ctx, 0, Intent(ctx, CrashOkReceiver::class.java).setAction(ACTION_OK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
     /** "Are you OK?" on the phone, with an "I'm OK" button, and an alarm until it is answered. */
     fun ask(context: Context) {
         val ctx = context
         alarm(context.applicationContext, CrashLogic.ANSWER_MS)
         val m = channel(ctx) ?: return
-        val ok = PendingIntent.getBroadcast(
-            ctx, 0, Intent(ACTION_OK).setPackage(ctx.packageName),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        val ok = okIntent(ctx)
         m.notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(ctx, CHANNEL_ID)
@@ -222,6 +225,7 @@ object CrashAlert {
                 .setContentIntent(sendPi)
                 .addAction(0, ctx.getString(R.string.crash_help_send), sendPi)
                 .addAction(0, ctx.getString(R.string.crash_help_call), callPi)
+                .addAction(0, ctx.getString(R.string.crash_ok), okIntent(ctx))
                 .setAutoCancel(true)
                 .build(),
         )
@@ -231,6 +235,10 @@ object CrashAlert {
 /** The "I'm OK" button on the phone notification. */
 class CrashOkReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == CrashAlert.ACTION_OK) CrashMonitor.cancel()
+        if (intent.action == CrashAlert.ACTION_OK) {
+            // Stop the alarm and the notification at once, whatever stage the alert is in, then end the countdown.
+            CrashAlert.clear(context)
+            CrashMonitor.cancel()
+        }
     }
 }
