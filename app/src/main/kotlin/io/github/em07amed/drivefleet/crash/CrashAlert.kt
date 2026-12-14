@@ -65,7 +65,7 @@ object CrashAlert {
         val m = ctx.getSystemService(NotificationManager::class.java) ?: return null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             m.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, ctx.getString(R.string.crash_channel), NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(CHANNEL_ID, io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_channel), NotificationManager.IMPORTANCE_HIGH),
             )
         }
         return m
@@ -130,12 +130,12 @@ object CrashAlert {
             NOTIFICATION_ID,
             NotificationCompat.Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_car)
-                .setContentTitle(ctx.getString(R.string.crash_ask_title))
-                .setContentText(ctx.getString(R.string.crash_ask_text, Prefs.crashContact(ctx).orEmpty()))
+                .setContentTitle(io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_ask_title))
+                .setContentText(io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_ask_text, Prefs.crashContact(ctx).orEmpty()))
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setOngoing(true)
-                .addAction(0, ctx.getString(R.string.crash_ok), ok)
+                .addAction(0, io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_ok), ok)
                 .setContentIntent(ok)
                 .build(),
         )
@@ -188,8 +188,8 @@ object CrashAlert {
         val ctx = context
         val time = SimpleDateFormat("h:mm a", Locale.US).format(Date())
         val where = (at ?: phoneLocation(ctx))?.let { String.format(Locale.US, "https://maps.google.com/?q=%.5f,%.5f", it.lat, it.lon) }
-            ?: ctx.getString(R.string.crash_sms_no_location)
-        return ctx.getString(if (test) R.string.crash_sms_test else R.string.crash_sms, time, where)
+            ?: io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_sms_no_location)
+        return io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(if (test) R.string.crash_sms_test else R.string.crash_sms, time, where)
     }
 
     /** The messaging app, open on the chosen number with the message written; null without a number. */
@@ -218,14 +218,14 @@ object CrashAlert {
             NOTIFICATION_ID,
             NotificationCompat.Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_car)
-                .setContentTitle(ctx.getString(R.string.crash_help_title))
-                .setContentText(ctx.getString(R.string.crash_help_text, number))
+                .setContentTitle(io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_help_title))
+                .setContentText(io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_help_text, number))
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setContentIntent(sendPi)
-                .addAction(0, ctx.getString(R.string.crash_help_send), sendPi)
-                .addAction(0, ctx.getString(R.string.crash_help_call), callPi)
-                .addAction(0, ctx.getString(R.string.crash_ok), okIntent(ctx))
+                .addAction(0, io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_help_send), sendPi)
+                .addAction(0, io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_help_call), callPi)
+                .addAction(0, io.github.em07amed.drivefleet.Lang.wrap(ctx.applicationContext).getString(R.string.crash_ok), okIntent(ctx))
                 .setAutoCancel(true)
                 .build(),
         )
