@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import io.github.em07amed.drivefleet.obd.ObdService
 import io.github.em07amed.drivefleet.ui.CrashCard
 import io.github.em07amed.drivefleet.ui.UpdateCard
+import io.github.em07amed.drivefleet.ui.UpdateGate
 import io.github.em07amed.drivefleet.ui.Dash
 import io.github.em07amed.drivefleet.ui.HealthCard
 import io.github.em07amed.drivefleet.ui.LicenceSection
@@ -67,6 +68,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             FleetTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    UpdateGate()
                     Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) { Home() }
                         DriveNav(NavTab.HOME)

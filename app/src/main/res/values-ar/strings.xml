@@ -229,4 +229,6 @@
     <string name="home_update_failed">مقدرتش أتأكد (%1$s)</string>
     <string name="home_update_check">شوف في تحديث</string>
     <string name="home_update_checking">بيشوف…</string>
+    <string name="update_required_title">لازم تحدّث</string>
+    <string name="update_required_text">نزلت نسخة جديدة (%1$s). نزّلها وثبّتها عشان تكمّل في التطبيق.</string>
 </resources>

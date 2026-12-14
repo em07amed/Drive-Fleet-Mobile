@@ -230,4 +230,6 @@
     <string name="home_update_failed">Couldn\'t check (%1$s)</string>
     <string name="home_update_check">Check for update</string>
     <string name="home_update_checking">Checking…</string>
+    <string name="update_required_title">Update required</string>
+    <string name="update_required_text">A new version (%1$s) is out. Download and install it to keep using the app.</string>
 </resources>
