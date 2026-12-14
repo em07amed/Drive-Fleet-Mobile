@@ -103,10 +103,8 @@
     <string name="obd_l_throttle">دواسة البنزين</string>
     <string name="obd_l_timing">توقيت الشرارة</string>
     <string name="obd_live_connected">متوصل • العربية بتدعم %1$d قراءة</string>
-    <string name="obd_live_off">مش متوصل. شغّله على الموبايل من الزرار تحت، أو شغّل Android Auto على شاشة العربية.</string>
     <string name="obd_live_title">قراءات OBD</string>
     <string name="obd_phone_channel">الـ OBD على الموبايل</string>
-    <string name="obd_phone_note_text">بيقرا العربية من غير Android Auto. دوس عشان تشوف القراءات.</string>
     <string name="obd_phone_note_title">الـ OBD شغال</string>
     <string name="obd_phone_start">شغّل الـ OBD على الموبايل</string>
     <string name="obd_phone_stop">وقّف الـ OBD</string>
@@ -243,4 +241,6 @@
     <string name="set_language">اللغة</string>
     <string name="set_bluetooth">البلوتوث</string>
     <string name="set_pick_device">اختار الجهاز</string>
+    <string name="obd_live_off">مش متوصل. شغّله من الزرار اللي فوق.</string>
+    <string name="obd_phone_note_text">بيقرا العربية من الموبايل. دوس عشان تشوف القراءات.</string>
 </resources>

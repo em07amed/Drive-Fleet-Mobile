@@ -103,10 +103,8 @@
     <string name="obd_l_throttle">Throttle</string>
     <string name="obd_l_timing">Ignition timing</string>
     <string name="obd_live_connected">Connected • the car supports %1$d readings</string>
-    <string name="obd_live_off">Not connected. Start it on the phone with the button below, or start Android Auto on the car screen.</string>
     <string name="obd_live_title">OBD readings</string>
     <string name="obd_phone_channel">OBD on the phone</string>
-    <string name="obd_phone_note_text">Reading the car without Android Auto. Tap to see the readings.</string>
     <string name="obd_phone_note_title">OBD is on</string>
     <string name="obd_phone_start">Start OBD on the phone</string>
     <string name="obd_phone_stop">Stop OBD</string>
@@ -244,4 +242,6 @@
     <string name="set_language">Language</string>
     <string name="set_bluetooth">Bluetooth</string>
     <string name="set_pick_device">Choose the device</string>
+    <string name="obd_live_off">Not connected. Start it with the button above.</string>
+    <string name="obd_phone_note_text">Reading the car from the phone. Tap to see the readings.</string>
 </resources>
