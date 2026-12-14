@@ -222,4 +222,12 @@
     <string name="home_crash_test">Try the whole flow</string>
     <string name="home_crash_need_number">Enter the number first</string>
     <string name="home_crash_started">Drill started: you have a minute</string>
+    <string name="home_update_title">Updates</string>
+    <string name="home_update_current">This version: %1$s</string>
+    <string name="home_update_new">New version: %1$s</string>
+    <string name="home_update_download">Download</string>
+    <string name="home_update_latest">You have the latest version</string>
+    <string name="home_update_failed">Couldn\'t check (%1$s)</string>
+    <string name="home_update_check">Check for update</string>
+    <string name="home_update_checking">Checking…</string>
 </resources>

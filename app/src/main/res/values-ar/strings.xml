@@ -221,4 +221,12 @@
     <string name="home_crash_test">جرّب الخطوات كلها</string>
     <string name="home_crash_need_number">اكتب الرقم الأول</string>
     <string name="home_crash_started">بدأت التجربة: قدامك دقيقة</string>
+    <string name="home_update_title">التحديثات</string>
+    <string name="home_update_current">النسخة دي: %1$s</string>
+    <string name="home_update_new">نسخة جديدة: %1$s</string>
+    <string name="home_update_download">نزّل</string>
+    <string name="home_update_latest">معاك آخر نسخة</string>
+    <string name="home_update_failed">مقدرتش أتأكد (%1$s)</string>
+    <string name="home_update_check">شوف في تحديث</string>
+    <string name="home_update_checking">بيشوف…</string>
 </resources>

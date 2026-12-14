@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.em07amed.drivefleet.obd.ObdService
 import io.github.em07amed.drivefleet.ui.CrashCard
+import io.github.em07amed.drivefleet.ui.UpdateCard
 import io.github.em07amed.drivefleet.ui.Dash
 import io.github.em07amed.drivefleet.ui.HealthCard
 import io.github.em07amed.drivefleet.ui.LicenceSection
@@ -138,6 +139,7 @@ private fun Home() {
         item { TripsCard(tick) }
         item { ServiceCard(tick) }
         item { CrashCard() }
+        item { UpdateCard() }
         item { Text(stringResource(R.string.home_adapter), color = Dash.Teal, fontWeight = FontWeight.Bold) }
         if (allowed && paired.isEmpty()) item { Text(stringResource(R.string.home_no_paired), color = Dash.Muted) }
         items(paired) { (name, address) ->
