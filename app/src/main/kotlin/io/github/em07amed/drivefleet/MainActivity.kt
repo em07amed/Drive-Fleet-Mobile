@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.em07amed.drivefleet.obd.ObdService
 import io.github.em07amed.drivefleet.ui.CrashCard
-import io.github.em07amed.drivefleet.ui.UpdateCard
 import io.github.em07amed.drivefleet.fuel.FuelPrices
 import io.github.em07amed.drivefleet.ui.UpdateGate
 import io.github.em07amed.drivefleet.ui.Dash
@@ -271,7 +270,6 @@ private fun Home() {
                     singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth(),
                 )
             }
-            item { UpdateCard() }
         }
         item { Spacer(Modifier.height(16.dp)) }
     }
