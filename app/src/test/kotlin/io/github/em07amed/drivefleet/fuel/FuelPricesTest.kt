@@ -16,4 +16,12 @@ class FuelPricesTest {
         assertEquals(30.0, FuelPrices.priceOf(mapOf("95" to 30.0), "95"), 0.0)
         assertTrue(FuelPrices.priceOf(emptyMap(), "weird") > 0)
     }
+
+    @Test fun fuelKindFromLicence() {
+        assertEquals("petrol", FuelPrices.kindOf("بنزين"))
+        assertEquals("diesel", FuelPrices.kindOf("سولار"))
+        assertEquals(null, FuelPrices.kindOf(""))
+        assertEquals(listOf("diesel"), FuelPrices.gradesFor("diesel"))
+        assertEquals(listOf("80", "92", "95"), FuelPrices.gradesFor("petrol"))
+    }
 }

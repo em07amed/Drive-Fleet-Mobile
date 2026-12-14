@@ -238,4 +238,5 @@
     <string name="fuel_diesel">Diesel</string>
     <string name="home_price_auto">Updated automatically from the latest pump price. Type a price to use your own.</string>
     <string name="home_price_manual">Your own price. Tap a fuel to go back to the pump price.</string>
+    <string name="home_fuel_from_licence">(from the licence)</string>
 </resources>

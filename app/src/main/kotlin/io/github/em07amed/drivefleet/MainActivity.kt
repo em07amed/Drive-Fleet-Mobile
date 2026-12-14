@@ -100,6 +100,16 @@ private fun Home() {
     var grade by remember { mutableStateOf(Prefs.fuelGrade(ctx)) }
     var price by remember { mutableStateOf("") }
     val licenceLitres = Prefs.license(ctx)?.litres()
+    // Petrol or diesel comes from the licence: it limits the fuel buttons and picks a sensible grade.
+    val fuelKind = FuelPrices.kindOf(Prefs.license(ctx)?.fuel)
+    LaunchedEffect(fuelKind) {
+        val allowed = FuelPrices.gradesFor(fuelKind)
+        if (grade !in allowed) {
+            grade = if (fuelKind == "diesel") "diesel" else FuelPrices.DEFAULT_GRADE
+            Prefs.setFuelGrade(ctx, grade); Prefs.setFuelManual(ctx, false); FuelPrices.apply(ctx)
+            price = Prefs.fuelPrice(ctx).let { String.format(java.util.Locale.US, "%.2f", it) }
+        }
+    }
     LaunchedEffect(licenceLitres) { licenceLitres?.let { Prefs.setDisplacement(ctx, it) } }
     // Engine size comes from the licence when it was scanned; the price from the price file for the chosen fuel.
     LaunchedEffect(Unit) {
@@ -199,9 +209,9 @@ private fun Home() {
             }
         }
         item {
-            Text(stringResource(R.string.home_fuel_title), color = Dash.Teal, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.home_fuel_title) + (if (fuelKind != null) " " + stringResource(R.string.home_fuel_from_licence) else ""), color = Dash.Teal, fontWeight = FontWeight.Bold)
             androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (g in FuelPrices.GRADES) {
+                for (g in FuelPrices.gradesFor(fuelKind)) {
                     val selected = grade == g
                     androidx.compose.material3.OutlinedButton(
                         onClick = {

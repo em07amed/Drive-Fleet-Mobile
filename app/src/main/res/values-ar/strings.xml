@@ -237,4 +237,5 @@
     <string name="fuel_diesel">سولار</string>
     <string name="home_price_auto">بيتحدّث لوحده من آخر سعر في المحطات. اكتب سعر لو عايز سعرك.</string>
     <string name="home_price_manual">سعرك إنت. دوس على نوع البنزين ترجع لسعر المحطة.</string>
+    <string name="home_fuel_from_licence">(من الرخصة)</string>
 </resources>

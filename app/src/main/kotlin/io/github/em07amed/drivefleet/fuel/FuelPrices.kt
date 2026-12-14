@@ -19,6 +19,23 @@ object FuelPrices {
     /** Prices as of 10 Dec 2026. */
     val BUILT_IN = mapOf("80" to 22.75, "92" to 24.50, "95" to 26.50, "diesel" to 22.50)
 
+    /** What the licence's fuel line says: "diesel" for سولار/ديزل, "petrol" for بنزين, null when blank or unknown. */
+    fun kindOf(licenceFuel: String?): String? {
+        val s = licenceFuel?.trim().orEmpty()
+        return when {
+            s.contains("سولار") || s.contains("ديزل") || s.contains("diesel", true) -> "diesel"
+            s.contains("بنزين") || s.contains("petrol", true) || s.contains("gasoline", true) -> "petrol"
+            else -> null
+        }
+    }
+
+    /** The grades the driver can pick for a licence fuel kind: only diesel, only the petrols, or all when unknown. */
+    fun gradesFor(kind: String?): List<String> = when (kind) {
+        "diesel" -> listOf("diesel")
+        "petrol" -> GRADES - "diesel"
+        else -> GRADES
+    }
+
     /** The prices in [json], only the known grades with a sensible value. */
     fun parse(json: String): Map<String, Double> {
         val o = JSONObject(json)
