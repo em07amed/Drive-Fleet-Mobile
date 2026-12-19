@@ -61,12 +61,12 @@ class OutboxSenderTest {
 
     @Test fun parksRejectedRequestsAndCarriesOn() {
         val box = FakeOutbox(listOf(row("a", 1), row("b", 2)))
-        val api = FakeApi(Outcome.Rejected(422, "outside_shift"), Outcome.Sent("{}"))
+        val api = FakeApi(Outcome.Rejected(422, "OUTSIDE_SHIFT"), Outcome.Sent("{}"))
         val r = OutboxSender(box, api, clock = { 1 }).sendDue()
         assertEquals(1, r.sent)
         assertEquals(1, r.rejected)
         assertEquals(OutboxRow.REJECTED, box.state("a").state)
-        assertEquals("422 outside_shift", box.state("a").lastError)
+        assertEquals("422 OUTSIDE_SHIFT", box.state("a").lastError)
         assertEquals(OutboxRow.SENT, box.state("b").state)
     }
 

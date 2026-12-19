@@ -39,7 +39,7 @@ import kotlin.math.roundToInt
 class FleetRecorder(
     ctx: Context,
     private val shiftId: String,
-    private val vehicleId: String?,
+    private val vehicleId: Long?,
     private val speedLimitKmh: Int?,
     private val batchSeconds: Int = 5,
     /** Called after each saved batch, to send the queue. */

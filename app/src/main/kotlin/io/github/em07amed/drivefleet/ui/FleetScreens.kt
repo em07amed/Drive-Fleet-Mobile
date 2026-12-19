@@ -59,7 +59,7 @@ fun SignInScreen(onSignedIn: () -> Unit, onSkip: () -> Unit) {
     var user by remember { mutableStateOf(Session.username(ctx)) }
     var pass by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf(if (Session.disabled(ctx)) R.string.fleet_login_disabled else 0) }
+    var error by remember { mutableStateOf(if (Session.disabled(ctx)) R.string.fleet_login_disabled else if (Session.expired(ctx)) R.string.fleet_login_expired else 0) }
     fun go() {
         if (busy || user.isBlank() || pass.isEmpty()) return
         busy = true
@@ -70,6 +70,7 @@ fun SignInScreen(onSignedIn: () -> Unit, onSkip: () -> Unit) {
             when (r) {
                 LoginResult.OK -> { pass = ""; onSignedIn() }
                 LoginResult.BAD_CREDENTIALS -> error = R.string.fleet_login_bad
+                LoginResult.LOCKED -> error = R.string.fleet_login_locked
                 LoginResult.DISABLED -> error = R.string.fleet_login_disabled
                 LoginResult.NO_SERVER -> error = R.string.fleet_login_no_server
                 LoginResult.NETWORK -> error = R.string.fleet_login_network

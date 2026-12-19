@@ -16,7 +16,7 @@ import io.github.em07amed.drivefleet.sync.TokenResponse
 import java.util.UUID
 
 /** How a sign-in went. */
-enum class LoginResult { OK, BAD_CREDENTIALS, DISABLED, NO_SERVER, NETWORK, SERVER_ERROR }
+enum class LoginResult { OK, BAD_CREDENTIALS, LOCKED, DISABLED, NO_SERVER, NETWORK, SERVER_ERROR }
 
 /**
  * The signed-in driver: tokens (sealed with [TokenVault]), the config from the server, and the
@@ -61,12 +61,16 @@ object Session {
                 val t = runCatching { ApiJson.decodeFromString(TokenResponse.serializer(), o.body) }.getOrNull()
                     ?: return LoginResult.SERVER_ERROR
                 save(ctx, t)
-                p(ctx).edit().putBoolean("disabled", false).putString("username", username.trim()).apply()
+                p(ctx).edit().putBoolean("disabled", false).putBoolean("expired", false).putString("username", username.trim()).apply()
                 if (refreshConfig(ctx) == null) LoginResult.NETWORK else LoginResult.OK
             }
             is Outcome.Unauthorized -> LoginResult.BAD_CREDENTIALS
             is Outcome.Disabled -> LoginResult.DISABLED
-            is Outcome.Rejected -> if (o.code == 400 || o.code == 404) LoginResult.BAD_CREDENTIALS else LoginResult.SERVER_ERROR
+            is Outcome.Rejected -> when {
+                o.error == "ACCOUNT_LOCKED" || o.error == "TOO_MANY_ATTEMPTS" -> LoginResult.LOCKED
+                o.code == 400 || o.code == 404 -> LoginResult.BAD_CREDENTIALS
+                else -> LoginResult.SERVER_ERROR
+            }
             is Outcome.RetryLater -> LoginResult.NETWORK
         }
     }
@@ -91,27 +95,30 @@ object Session {
         }
         val refresh = prefs.getString("refresh", null)?.let(TokenVault::open) ?: return null
         val body = ApiJson.encodeToString(RefreshRequest.serializer(), RefreshRequest(refresh))
-        return when (val o = api.call("POST", "/auth/refresh", body, null)) {
+        return when (val o = api.call("POST", "/auth/driver/refresh", body, null)) {
             is Outcome.Sent -> runCatching { ApiJson.decodeFromString(TokenResponse.serializer(), o.body) }.getOrNull()
                 ?.also { save(ctx, it) }?.accessToken
-            is Outcome.Disabled -> { markDisabled(ctx); null }
-            // The refresh token itself is no good any more: the driver has to sign in again.
-            is Outcome.Unauthorized, is Outcome.Rejected -> { markDisabled(ctx); null }
+            is Outcome.Disabled -> { signedOut(ctx, disabled = true); null }
+            // The refresh token itself is no good any more (each works once): the driver has to sign in again.
+            is Outcome.Unauthorized, is Outcome.Rejected -> { signedOut(ctx, disabled = false); null }
             is Outcome.RetryLater -> null
         }
     }
 
-    private fun markDisabled(ctx: Context) {
-        p(ctx).edit().remove("access").remove("refresh").putBoolean("disabled", true).apply()
+    private fun signedOut(ctx: Context, disabled: Boolean) {
+        p(ctx).edit().remove("access").remove("refresh").putBoolean("disabled", disabled).putBoolean("expired", !disabled).apply()
     }
+
+    /** Set when the sign-in ran out (or was used on another phone) and the driver must sign in again. */
+    fun expired(ctx: Context): Boolean = p(ctx).getBoolean("expired", false)
 
     /** Calls with the driver's token: one refresh and one more try on a 401. */
     fun caller(ctx: Context): AuthedCaller = object : AuthedCaller {
         override fun call(method: String, path: String, json: String?): Outcome {
-            val token = access(ctx, force = false) ?: return if (disabled(ctx)) Outcome.Disabled else Outcome.RetryLater("no token")
+            val token = access(ctx, force = false) ?: return if (!signedIn(ctx)) Outcome.Disabled else Outcome.RetryLater("no token")
             val first = api.call(method, path, json, token)
             if (first !is Outcome.Unauthorized) return first
-            val fresh = access(ctx, force = true) ?: return if (disabled(ctx)) Outcome.Disabled else Outcome.RetryLater("refresh failed")
+            val fresh = access(ctx, force = true) ?: return if (!signedIn(ctx)) Outcome.Disabled else Outcome.RetryLater("refresh failed")
             return api.call(method, path, json, fresh)
         }
     }
@@ -138,7 +145,7 @@ object Session {
         p(ctx).edit().remove("access").remove("refresh").remove("access_until").remove("config").remove("consent")
             .putBoolean("disabled", false).apply()
         if (refresh != null) Thread {
-            api.call("POST", "/auth/logout", ApiJson.encodeToString(RefreshRequest.serializer(), RefreshRequest(refresh)), null)
+            api.call("POST", "/auth/driver/logout", ApiJson.encodeToString(RefreshRequest.serializer(), RefreshRequest(refresh)), null)
         }.start()
     }
 }

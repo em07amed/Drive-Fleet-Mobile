@@ -274,4 +274,6 @@
     <string name="fleet_start_outside">دلوقتي برّه ساعات شغلك، فالتتبع مش هيبدأ.</string>
     <string name="fleet_start_signin">ادخل على حسابك ووافق على التنبيه الأول.</string>
     <string name="fleet_sign_in_card">بتسوق لشركة؟ ادخل على حسابك</string>
+    <string name="fleet_login_locked">محاولات غلط كتير. استنى كام دقيقة وجرّب تاني.</string>
+    <string name="fleet_login_expired">من فضلك ادخل على حسابك تاني.</string>
 </resources>

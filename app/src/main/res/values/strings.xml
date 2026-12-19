@@ -275,4 +275,6 @@
     <string name="fleet_start_outside">It is outside your work hours, so tracking cannot start.</string>
     <string name="fleet_start_signin">Sign in and accept the notice first.</string>
     <string name="fleet_sign_in_card">Drive for a company? Sign in</string>
+    <string name="fleet_login_locked">Too many wrong tries. Wait a few minutes and try again.</string>
+    <string name="fleet_login_expired">Please sign in again.</string>
 </resources>

@@ -71,11 +71,13 @@ class ApiClient(
 
         /** How an HTTP answer maps to what the app does next. */
         fun outcome(code: Int, text: String): Outcome {
-            val err by lazy { runCatching { ApiJson.decodeFromString(ApiError.serializer(), text).error }.getOrDefault("") }
+            val err by lazy { runCatching { ApiJson.decodeFromString(ApiError.serializer(), text).message }.getOrDefault("") }
             return when {
                 code in 200..299 -> Outcome.Sent(text, duplicate = text.contains("\"duplicate\":true"))
+                code == 401 && err == "ACCOUNT_LOCKED" -> Outcome.Rejected(401, err)
                 code == 401 -> Outcome.Unauthorized
-                code == 403 && err == "driver_disabled" -> Outcome.Disabled
+                code == 403 && err == "DRIVER_DISABLED" -> Outcome.Disabled
+                code == 429 && err == "TOO_MANY_ATTEMPTS" -> Outcome.Rejected(429, err)
                 code == 408 || code == 429 || code >= 500 -> Outcome.RetryLater("HTTP $code")
                 else -> Outcome.Rejected(code, err.ifEmpty { "HTTP $code" })
             }

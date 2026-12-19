@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "shift")
 data class ShiftRow(
     @PrimaryKey val id: String,
-    val vehicleId: String?,
+    val vehicleId: Long?,
     val startedAt: Long,
     val endedAt: Long? = null,
 )
@@ -18,7 +18,7 @@ data class ShiftRow(
 data class TripRow(
     @PrimaryKey val id: String,
     val shiftId: String,
-    val vehicleId: String?,
+    val vehicleId: Long?,
     val startedAt: Long,
     val endedAt: Long? = null,
     val meters: Double = 0.0,

@@ -23,7 +23,7 @@ data class LoginRequest(val username: String, val password: String, val device: 
 data class RefreshRequest(val refreshToken: String)
 
 @Serializable
-data class DriverRef(val id: String, val name: String = "")
+data class DriverRef(val id: Long, val name: String = "")
 
 @Serializable
 data class TokenResponse(
@@ -33,15 +33,24 @@ data class TokenResponse(
     val driver: DriverRef? = null,
 )
 
+/** The server's error body: switch on the HTTP status and [message] (DRIVER_DISABLED, ACCOUNT_LOCKED, ...). */
 @Serializable
-data class ApiError(val error: String = "", val message: String = "")
+data class ApiError(val status: Int = 0, val error: String = "", val message: String = "", val fieldErrors: Map<String, String> = emptyMap())
 
 @Serializable
-data class Company(val id: String, val name: String = "", val speedLimitKmh: Int? = null, val timezone: String = "Africa/Cairo")
+data class Company(
+    val id: Long,
+    val name: String = "",
+    /** Highway limit. */
+    val speedLimitKmh: Int? = null,
+    /** Limit in town; not used until the app knows the road type. */
+    val speedLimitCityKmh: Int? = null,
+    val timezone: String = "Africa/Cairo",
+)
 
 @Serializable
 data class Vehicle(
-    val id: String,
+    val id: Long,
     val plate: String = "",
     /** PETROL or DIESEL. */
     val fuelType: String = "PETROL",
@@ -76,13 +85,13 @@ data class ConsentRequest(val version: String, val acceptedAt: Long)
 data class PairRequest(val adapterAddress: String)
 
 @Serializable
-data class ShiftStart(val id: String, val vehicleId: String?, val startedAt: Long)
+data class ShiftStart(val id: String, val vehicleId: Long?, val startedAt: Long)
 
 @Serializable
 data class ShiftEnd(val endedAt: Long)
 
 @Serializable
-data class TripStart(val id: String, val shiftId: String, val vehicleId: String?, val startedAt: Long)
+data class TripStart(val id: String, val shiftId: String, val vehicleId: Long?, val startedAt: Long)
 
 @Serializable
 data class TripEnd(
@@ -132,7 +141,7 @@ data class EventDto(
 data class TelemetryBatch(
     val batchId: String,
     val shiftId: String,
-    val vehicleId: String?,
+    val vehicleId: Long?,
     val tripId: String?,
     val points: List<PointDto>,
     val obd: List<ObdDto>,
@@ -143,13 +152,13 @@ data class TelemetryBatch(
 data class DtcCode(val code: String, val firstSeenAt: Long, val lastSeenAt: Long, val cleared: Boolean = false)
 
 @Serializable
-data class DtcReport(val vehicleId: String?, val t: Long, val mil: Boolean, val codes: List<DtcCode>)
+data class DtcReport(val vehicleId: Long?, val t: Long, val mil: Boolean, val codes: List<DtcCode>)
 
 @Serializable
 data class Heartbeat(
     val t: Long,
     val shiftId: String?,
-    val vehicleId: String?,
+    val vehicleId: Long?,
     val lat: Double?,
     val lon: Double?,
     /** CONNECTED, SEARCHING, OFF or NO_PERMISSION. */

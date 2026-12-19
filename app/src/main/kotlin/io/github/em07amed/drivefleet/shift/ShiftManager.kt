@@ -18,14 +18,14 @@ import java.util.UUID
 object ShiftManager {
     enum class Start { OK, NOT_SIGNED_IN, NO_CONSENT, OUTSIDE_HOURS, NO_ADAPTER }
 
-    data class Current(val id: String, val vehicleId: String?, val startedAt: Long)
+    data class Current(val id: String, val vehicleId: Long?, val startedAt: Long)
 
     private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences("fleet_shift", Context.MODE_PRIVATE)
 
     fun current(ctx: Context): Current? {
         val prefs = p(ctx)
         val id = prefs.getString("id", null) ?: return null
-        return Current(id, prefs.getString("vehicle", null), prefs.getLong("started", 0))
+        return Current(id, prefs.getLong("vehicle", -1).takeIf { it >= 0 }, prefs.getLong("started", 0))
     }
 
     /** Whether a shift may start now; the reason when it may not. */
@@ -52,7 +52,7 @@ object ShiftManager {
         val row = ShiftRow(UUID.randomUUID().toString(), cfg?.vehicle?.id, now)
         val body = ApiJson.encodeToString(ShiftStart.serializer(), ShiftStart(row.id, row.vehicleId, now))
         FleetDb.get(ctx).dao().saveShift(row, OutboxRows.make("SHIFT_START", "POST", "/shifts", body))
-        p(ctx).edit().putString("id", row.id).putString("vehicle", row.vehicleId).putLong("started", now).apply()
+        p(ctx).edit().putString("id", row.id).putLong("vehicle", row.vehicleId ?: -1).putLong("started", now).apply()
         Prefs.setObdEnabled(ctx, true)
         ObdService.start(ctx)
         Sync.kick(ctx)
