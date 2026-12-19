@@ -4,7 +4,7 @@ package io.github.em07amed.drivefleet.trips
  * One drive, from moving off to parking: what the summary on the car screen
  * and the phone notification show. Pure, so it is unit-tested on the JVM.
  */
-class Trip(val startedAt: Long) {
+class Trip(val startedAt: Long, val id: String = java.util.UUID.randomUUID().toString()) {
     var meters = 0.0
         private set
     var maxKmh = 0.0
@@ -30,18 +30,23 @@ class Trip(val startedAt: Long) {
     private var prevKmh: Double? = null
     private var lastHarsh = -60_000L
 
+    /** The speed change of the last fix, km/h a second, when it counted as harsh; else null. */
+    var lastHarshRate: Double? = null
+        private set
+
     /**
      * A GPS fix while the trip runs; [speeding] is true while over the limit. Jumps (a fix after a
      * tunnel, a bad fix) are not counted as driven.
      */
     fun add(at: LatLon, kmh: Double, now: Long, speeding: Boolean = false) {
         val dtMs = now - endedAt
+        lastHarshRate = null
         prevKmh?.let { before ->
             if (dtMs in 500..4_000) {
                 val rate = (kmh - before) / (dtMs / 1000.0)
                 if (now - lastHarsh >= 5_000) {
-                    if (rate <= -HARSH_BRAKE) { harshBrakes++; lastHarsh = now }
-                    else if (rate >= HARSH_ACCEL) { harshAccels++; lastHarsh = now }
+                    if (rate <= -HARSH_BRAKE) { harshBrakes++; lastHarsh = now; lastHarshRate = rate }
+                    else if (rate >= HARSH_ACCEL) { harshAccels++; lastHarsh = now; lastHarshRate = rate }
                 }
             }
             if (speeding && dtMs in 0..5_000) overMs += dtMs

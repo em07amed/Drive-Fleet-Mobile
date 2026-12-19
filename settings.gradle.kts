@@ -6,6 +6,7 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
                 includeGroupByRegex("com\\.google\\.android.*")
                 includeGroupByRegex("com\\.google\\.testing.*")
+                includeGroupByRegex("com\\.google\\.prefab.*")
             }
         }
         mavenCentral()
@@ -20,6 +21,7 @@ dependencyResolutionManagement {
                 includeGroupByRegex("androidx.*")
                 includeGroupByRegex("com\\.google\\.android.*")
                 includeGroupByRegex("com\\.google\\.testing.*")
+                includeGroupByRegex("com\\.google\\.prefab.*")
             }
         }
         mavenCentral()

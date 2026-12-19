@@ -48,7 +48,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.em07amed.drivefleet.auth.Session
 import io.github.em07amed.drivefleet.obd.ObdService
+import io.github.em07amed.drivefleet.shift.ShiftManager
+import io.github.em07amed.drivefleet.ui.ConsentScreen
+import io.github.em07amed.drivefleet.ui.ShiftCard
+import io.github.em07amed.drivefleet.ui.SignInScreen
 import io.github.em07amed.drivefleet.ui.CrashCard
 import io.github.em07amed.drivefleet.fuel.FuelPrices
 import io.github.em07amed.drivefleet.ui.UpdateGate
@@ -73,14 +78,42 @@ class MainActivity : ComponentActivity() {
             FleetTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     UpdateGate()
-                    Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { Home() }
-                        DriveNav(NavTab.HOME)
+                    val ctx = LocalContext.current
+                    var stage by remember { mutableStateOf(stageOf(ctx)) }
+                    // Signed out from elsewhere (the manager turned the account off): back to sign-in.
+                    LaunchedEffect(Unit) { while (true) { delay(2_000); stage = stageOf(ctx) } }
+                    when (stage) {
+                        Stage.SIGN_IN -> SignInScreen(
+                            onSignedIn = { stage = stageOf(ctx) },
+                            onSkip = { Prefs.setPersonal(ctx, true); stage = stageOf(ctx) },
+                        )
+                        Stage.CONSENT -> ConsentScreen(
+                            onAccepted = { stage = stageOf(ctx) },
+                            onSignOut = { Session.signOut(ctx); stage = stageOf(ctx) },
+                        )
+                        Stage.HOME -> Column(Modifier.fillMaxSize()) {
+                            Box(Modifier.weight(1f)) {
+                                Home(
+                                    onSignOut = { ShiftManager.end(ctx); Session.signOut(ctx); Prefs.setPersonal(ctx, false); stage = stageOf(ctx) },
+                                    onSignIn = { Prefs.setPersonal(ctx, false); stage = stageOf(ctx) },
+                                )
+                            }
+                            DriveNav(NavTab.HOME)
+                        }
                     }
                 }
             }
         }
     }
+}
+
+private enum class Stage { SIGN_IN, CONSENT, HOME }
+
+/** Sign-in first (unless the driver chose to use the app on their own), then the tracking notice, then home. */
+private fun stageOf(ctx: android.content.Context): Stage = when {
+    Session.signedIn(ctx) -> if (Session.consented(ctx)) Stage.HOME else Stage.CONSENT
+    Prefs.personal(ctx) -> Stage.HOME
+    else -> Stage.SIGN_IN
 }
 
 private fun neededPermissions(): Array<String> = buildList {
@@ -91,8 +124,9 @@ private fun neededPermissions(): Array<String> = buildList {
 
 @SuppressLint("MissingPermission")
 @Composable
-private fun Home() {
+private fun Home(onSignOut: () -> Unit, onSignIn: () -> Unit) {
     val ctx = LocalContext.current
+    val fleet = Session.signedIn(ctx)
     fun granted() = neededPermissions().all { ctx.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     var allowed by remember { mutableStateOf(granted()) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { allowed = granted() }
@@ -166,7 +200,9 @@ private fun Home() {
                     Text(stringResource(R.string.home_allow))
                 }
             }
-            item {
+            // A company driver starts and ends a shift; on their own, they switch OBD on and off.
+            if (fleet) item { ShiftCard(tick, onSignOut) }
+            else item {
                 if (on) OutlinedButton(onClick = { ObdService.stop(ctx); Prefs.setObdEnabled(ctx, false); on = false }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.obd_phone_stop))
                 } else Button(
@@ -179,6 +215,9 @@ private fun Home() {
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.obd_phone_start)) }
+                androidx.compose.material3.TextButton(onClick = onSignIn, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.fleet_sign_in_card), color = Dash.Muted)
+                }
             }
             item { StatusCard(tick) }
             item { LicenceSection(tick) }
