@@ -3,6 +3,7 @@ package io.github.em07amed.drivefleet.shift
 import android.content.Context
 import android.location.Location
 import android.util.Log
+import io.github.em07amed.drivefleet.obd.Elm327
 import io.github.em07amed.drivefleet.obd.FuelSource
 import io.github.em07amed.drivefleet.obd.ObdLink
 import io.github.em07amed.drivefleet.store.EventRow
@@ -147,7 +148,7 @@ class FleetRecorder(
         val fresh = r.connected && now - r.at < 3_000
         if (fresh) {
             samples += ObdSampleRow(
-                shiftId = shiftId, tripId = tripId, t = now, rpm = r.rpm, kmh = r.values[io.github.em07amed.drivefleet.obd.Elm327.SPEED],
+                shiftId = shiftId, tripId = tripId, t = now, rpm = r.rpm, kmh = r.values[Elm327.SPEED],
                 coolantC = r.coolantC, volts = r.volts, lph = r.lph, fuelPct = r.fuelPct,
             )
             if (tripId != null) tracker.engine(now, r.rpm, lastKmh)?.let(::add)
