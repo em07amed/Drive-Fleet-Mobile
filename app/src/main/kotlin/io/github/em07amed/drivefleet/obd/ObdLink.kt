@@ -35,6 +35,8 @@ data class ObdReading(
     val values: Map<Int, Double> = emptyMap(),
     /** PIDs the car says it supports. */
     val supported: Set<Int> = emptySet(),
+    /** How the fuel flow is worked out on this car. */
+    val fuelSource: FuelSource = FuelSource.NONE,
     val at: Long = 0,
 )
 
@@ -246,6 +248,7 @@ object ObdLink {
                 codes = codes,
                 values = HashMap(values),
                 supported = supported,
+                fuelSource = fuel,
                 at = System.currentTimeMillis(),
             )
             remember(latest)

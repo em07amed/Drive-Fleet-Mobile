@@ -6,6 +6,10 @@ import android.content.Context
 object Prefs {
     private fun p(ctx: Context) = ctx.getSharedPreferences("drive_fleet", Context.MODE_PRIVATE)
 
+    /** The driver chose to use the app on their own, without a company account. */
+    fun personal(ctx: Context): Boolean = p(ctx).getBoolean("personal", false)
+    fun setPersonal(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("personal", on).apply()
+
     fun obdEnabled(ctx: Context): Boolean = p(ctx).getBoolean("obd_enabled", false)
     fun setObdEnabled(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("obd_enabled", on).apply()
 

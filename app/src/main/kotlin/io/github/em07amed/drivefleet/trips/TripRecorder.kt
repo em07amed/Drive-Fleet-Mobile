@@ -19,8 +19,19 @@ import kotlin.math.roundToInt
  * Records drives from the phone's GPS while OBD is on: a drive starts above 8 km/h and ends after
  * two minutes at a standstill (not just a red light). Fuel comes from the adapter's fuel flow.
  */
-class TripRecorder(private val ctx: Context) : LocationListener {
+class TripRecorder(
+    private val ctx: Context,
+    private val listener: TripListener? = null,
+    /** The company speed limit during a shift; null = no limit set. */
+    private val speedLimitKmh: Int? = null,
+    /** Standing still this long ends the trip. */
+    private val endStillMs: Long = 120_000,
+) : LocationListener {
     private var trip: Trip? = null
+    private var speeding = false
+
+    /** True while a drive is being recorded. */
+    val driving: Boolean get() = trip != null
     private var stillSince = 0L
     private var fuelAt = 0L
     private var started = false
@@ -46,20 +57,27 @@ class TripRecorder(private val ctx: Context) : LocationListener {
 
     override fun onLocationChanged(l: Location) {
         if (!l.hasSpeed()) return
+        // A fix worse than 50 m is not used (DRIVE-18 "GPS").
+        if (l.hasAccuracy() && l.accuracy > 50f) return
         val now = System.currentTimeMillis()
         val kmh = l.speed * 3.6
         CrashMonitor.onSpeed(now, kmh, LatLon(l.latitude, l.longitude))
-        if (trip == null && kmh > 8) trip = Trip(now)
+        listener?.onFix(l, kmh, now)
+        if (trip == null && kmh > 8) trip = Trip(now).also { listener?.onTripStarted(it) }
         val t = trip ?: return
         if (kmh >= 2) {
-            t.add(LatLon(l.latitude, l.longitude), kmh, now)
+            val over = speedLimitKmh != null && kmh > speedLimitKmh
+            if (over && !speeding) t.overLimit()
+            speeding = over
+            t.add(LatLon(l.latitude, l.longitude), kmh, now, over)
+            t.lastHarshRate?.let { listener?.onHarsh(it < 0, now, kotlin.math.abs(it)) }
             stillSince = 0L
         } else if (stillSince == 0L) stillSince = now
         val obd = ObdLink.latest
         val lph = obd.lph
         if (obd.connected && lph != null && fuelAt != 0L) t.addFuel(lph, (now - fuelAt) / 1000.0)
         fuelAt = if (obd.connected && lph != null) now else 0L
-        if (stillSince != 0L && now - stillSince >= 120_000) finish()
+        if (stillSince != 0L && now - stillSince >= endStillMs) finish()
     }
 
     private fun finish() {
@@ -67,6 +85,8 @@ class TripRecorder(private val ctx: Context) : LocationListener {
         trip = null
         stillSince = 0L
         fuelAt = 0L
+        speeding = false
+        listener?.onTripEnded(t)
         if (!t.worthSummary) return
         OilChange.addDriven(ctx, t.meters, t.startedAt)
         val cost = TripStats.cost(t.litres, Prefs.fuelPrice(ctx))
